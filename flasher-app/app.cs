@@ -1876,7 +1876,6 @@ namespace Switch2SafeFlasher
         private Button btnUpdate;
         private Button btnSd;
         private Button btnCredits;
-        private Button btnSetup;
         private Button btnPico;
         private Label lblPico;
         private ComboBox fwSelect;
@@ -2096,18 +2095,7 @@ namespace Switch2SafeFlasher
             logLabel.Text = "Ready. Plug in an ESP32, ESP32-S2 or ESP32-S3 with a USB data cable.\r\n";
             logPanel.Controls.Add(logLabel);
 
-            btnSetup = new Button();
-            btnSetup.Bounds = new Rectangle(30, 440, 232, 24);
-            btnSetup.Text = "SETUP TOOLS (node / python / arduino-cli)";
-            btnSetup.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
-            btnSetup.ForeColor = Muted;
-            btnSetup.BackColor = Color.White;
-            btnSetup.FlatStyle = FlatStyle.Flat;
-            btnSetup.FlatAppearance.BorderSize = 1;
-            btnSetup.FlatAppearance.BorderColor = Color.FromArgb(220, 220, 220);
-            btnSetup.Cursor = Cursors.Hand;
-            btnSetup.Click += delegate { RunSetup(); };
-            card.Controls.Add(btnSetup);
+
             btnPico = new Button();
             btnPico.Bounds = new Rectangle(300, 440, 180, 24);
             btnPico.Text = "FLASH PICO (BOOTSEL)";
@@ -2352,81 +2340,6 @@ namespace Switch2SafeFlasher
             return dir.FullName;
         }
 
-        private void RunSetup()
-        {
-            if (updating || flashing) return;
-            string exeDir = "";
-            try { exeDir = Path.GetDirectoryName(Application.ExecutablePath); } catch { }
-            string script = null;
-            string[] candidates = new string[] { Path.Combine(exeDir, "install_prerequisites.ps1"), Path.Combine(exeDir, "..", "flasher-app", "install_prerequisites.ps1") };
-            for (int i = 0; i < candidates.Length; i++) { try { if (File.Exists(Path.GetFullPath(candidates[i]))) { script = Path.GetFullPath(candidates[i]); break; } } catch { } }
-            if (script == null) { MessageBox.Show(this, "install_prerequisites.ps1 is missing next to the app.", "Setup", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
-            if (MessageBox.Show(this, "Install everything needed (Node.js, Python, arduino-cli, ESP32 core, USB drivers) now?\r\n\r\nIt runs automatically. Takes several minutes.", "One-click setup", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1) != DialogResult.Yes) return;
-
-            string root = Path.GetDirectoryName(script);
-            string tools = Path.Combine(root, "tools");
-            string log = Path.Combine(root, "setup.log");
-            try { Directory.CreateDirectory(tools); } catch { }
-            try { File.Delete(Path.Combine(tools, ".setup-ok")); } catch { }
-            try { File.Delete(Path.Combine(tools, ".setup-fail")); } catch { }
-            try { if (File.Exists(log)) File.Delete(log); } catch { }
-
-            updating = true;
-            btnSetup.Enabled = false;
-            logLabel.Text = "";
-            AppendLog("Starting setup...");
-            SetStatus("Installing prerequisites", "Downloads run in the background. This window updates when done.", Blue);
-
-            try
-            {
-                string inner = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + script + "\" -Root \"" + root + "\" -Drivers > \"" + log + "\" 2>&1";
-                ProcessStartInfo info = new ProcessStartInfo("cmd.exe", "/c \"" + inner + "\"");
-                info.UseShellExecute = true;
-                info.Verb = "runas";
-                info.WindowStyle = ProcessWindowStyle.Hidden;
-                info.WorkingDirectory = root;
-                Process.Start(info);
-            }
-            catch (Exception ex)
-            {
-                updating = false;
-                btnSetup.Enabled = true;
-                AppendLog("Setup not started: " + ex.Message);
-                SetStatus("Setup failed", "Could not start elevated setup.", Red);
-                return;
-            }
-
-            Task.Run(delegate
-            {
-                DateTime deadline = DateTime.UtcNow.AddMinutes(45);
-                while (DateTime.UtcNow < deadline)
-                {
-                    if (File.Exists(Path.Combine(tools, ".setup-ok"))) { Ui(delegate { FinishSetup(true, log); }); return; }
-                    if (File.Exists(Path.Combine(tools, ".setup-fail"))) { Ui(delegate { FinishSetup(false, log); }); return; }
-                    Thread.Sleep(2000);
-                }
-                Ui(delegate { FinishSetup(false, log); });
-            });
-        }
-
-        private void FinishSetup(bool ok, string logPath)
-        {
-            updating = false;
-            btnSetup.Enabled = true;
-            string tail = "";
-            try { if (File.Exists(logPath)) { string[] lines = File.ReadAllLines(logPath); int start = Math.Max(0, lines.Length - 12); tail = string.Join("\r\n", lines, start, lines.Length - start); } } catch { }
-            AppendLog(tail);
-            if (ok)
-            {
-                SetStatus("Tools ready", "node, python, arduino-cli, ESP32 core and drivers installed.", Green);
-                MessageBox.Show(this, "Everything is installed. You can use UPDATE FROM S8N now.", "Setup complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            }
-            else
-            {
-                SetStatus("Setup failed", "See setup.log next to the app.", Red);
-                MessageBox.Show(this, "Setup did not finish. Log:\r\n\r\n" + (tail.Length > 1200 ? tail.Substring(tail.Length - 1200) : tail), "Setup failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
         private void OpenPico()
         {
             if (updating || flashing) return;
@@ -2932,6 +2845,7 @@ namespace Switch2SafeFlasher
         }
     }
 }
+
 
 
 

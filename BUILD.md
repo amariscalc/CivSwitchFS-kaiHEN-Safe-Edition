@@ -90,7 +90,7 @@ Built upstream from Gezine's CivSwitch repo: `PicoSwitch/` with `build_all.sh` p
 Compress-Archive -Path .\package\* -DestinationPath CivSwitchFS-kaiHEN-Safe-Edition.zip -CompressionLevel Optimal
 ```
 
-Package contents: exe, `install_prerequisites.ps1`, `update_firmware.ps1`, `sd\`, `pico\`, `source\`, `README-FLASHER.md`.
+Package contents: exe, `update_firmware.ps1`, `sd\`, `pico\`, `source\`, `README-FLASHER.md`.
 
 ## One-command bootstrap (everything from outside this repo)
 
@@ -105,4 +105,5 @@ Fetches into `vendor\` and pins by hash in `vendor\sources.json`:
 - Gezine CivSwitch source, which contains `PicoSwitch/` for building the UF2s
 
 Still manual after that, because they need a compiler: the ESP32 core (README step 1) and the Pico UF2 build (`vendor\CivSwitch\PicoSwitch\build_all.sh`).
+
 
