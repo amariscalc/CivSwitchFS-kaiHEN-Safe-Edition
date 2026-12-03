@@ -1,19 +1,78 @@
 # CivSwitchFS-kaiHEN Safe Edition
 
-One-click Windows app that installs the CivSwitchFS-kaiHEN persistent payload on a Switch 2 and prepares the kaiHEN SD card.
+A one-click Windows app that puts CivSwitchFS-kaiHEN on your Switch 2, and gets the kaiHEN files onto your SD card.
 
-- ESP32 firmware feeder (S3 / S2 / WROOM, 4 MB layout, works on 4-32 MB flash): downloads s8n's latest payload from the app, feeds it to the stock loader on :9026, writes the trigger save.
-- SD card writer for kaiHEN 20261201: explicit drive selection, manifest SHA-256 verified.
-- Pico flasher for Gezine's PicoSwitch UF2s (Pico 1 / Pico 2, US / JIS) via BOOTSEL.
-- Setup button downloads Node.js, Python, arduino-cli, the ESP32 core and USB drivers.
-- Update button rebuilds the firmware from s8n's latest source and refreshes the SD payload.
+You do this once with a PC. After that the console does the work by itself.
 
-## Build
+## What you need
 
-The exe is a .NET Framework WinForms binary compiled with `csc` from `flasher-app/app.cs`; resource list is in the build command in the README. Firmware source is under `esp32-bridge`.
+- A Switch 2 with Civilization VII 1.0.0 (physical cart)
+- One ESP32 board: ESP32-S3, ESP32-S2 (LOLIN S2 Mini) or ESP32-WROOM. Any flash size from 4 MB up.
+- Optional: a Raspberry Pi Pico or Pico 2 if you want the Pico to type the chat payload for you
+- A microSD card
+- A Windows 10 or 11 PC for the first setup
+
+## Step 1 - prepare the PC
+
+Open the app and press **SETUP TOOLS**. It downloads Node.js, Python, arduino-cli, the ESP32 core and the USB drivers. Wait for **Tools ready**. You only do this once per PC.
+
+## Step 2 - flash the ESP32
+
+1. Plug the ESP32 into the PC.
+2. Pick the firmware in the dropdown: **CivSwitchFS-kaiHEN**.
+3. Press **FLASH FIRMWARE** and wait for `DONE`.
+
+The ESP32 now creates its own Wi-Fi network called `SWITCH2`, password `12345678`, page `http://192.168.4.1`.
+
+## Step 3 - put the kaiHEN files on the SD card
+
+1. Put the microSD card in the PC.
+2. Press **SD CIV7 FILES**.
+3. Pick the card in the list. Make sure it is the SD card, not a hard drive.
+4. Press **INJECT**.
+
+Every file is checked with a hash before and after the copy. If a check fails, nothing is left half-written. You only repeat this step when the app tells you a new release is out.
+
+## Step 4 - first run
+
+1. Put the SD card back in the console.
+2. On the console, join the `SWITCH2` Wi-Fi.
+3. Start Civilization VII. When the game is sitting at the stock loader, the ESP32 sends it the persistent payload by itself. Watch `http://192.168.4.1` if you want to see progress.
+4. When it says **installed**, reboot the console and choose **Load Game**.
+
+You now have CivSwitchFS-kaiHEN running from the save.
+
+## After that: no PC needed for new saves
+
+Once the ESP32 is flashed and the SD card is prepared, the PC is not part of the loop any more.
+
+- Making a new save, or loading an old one, happens on the console alone.
+- The ESP32 only carries the payload; the console pulls it from the save when you load the game.
+- Keep the ESP32 plugged in or nearby if you want it to feed a fresh console, but a console that already has the payload does not need it.
+
+Two things can still send you back to the PC:
+
+1. **Updating the SD card.** When kaiHEN gets a new release, press **UPDATE FROM S8N**, then **SD CIV7 FILES** and **INJECT** again. That is the only routine reason to use the PC.
+2. **A stale save.** Sometimes the trigger save goes bad: the game hangs on load, or the exploit stops firing. When that happens, remake the save with the ESP32 again and flash the SD card fresh. Both together, not one at a time.
+
+## Pico (optional)
+
+If you use the Pico method instead of a save, press **FLASH PICO (BOOTSEL)**:
+
+1. Hold **BOOTSEL**, plug the Pico in, release.
+2. Pick Pico 1 or Pico 2 and US or JIS.
+3. Press **FLASH**.
+
+The status next to the button shows `pico: BOOTSEL X:` when the board is ready.
+
+## Notes
+
+- The ESP32 firmware works on 4-32 MB boards. Extra flash is unused.
+- SD files are checked against a manifest; the app downloads the latest release itself.
+- kaiHEN gives homebrew full system access, including NAND. Use it on your own console and read the upstream warnings.
 
 ## Credits
 
 Gezine, ItsNerisma, s8n, Ave, Kurumuz, Alula, Slapah, Pepsipu, Netflix-N-Hack, Element2424.
 
-MIT for the original code; upstream projects keep their own licences.
+MIT for the original code here; upstream projects keep their own licences.
