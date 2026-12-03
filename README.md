@@ -55,7 +55,9 @@ The app needs `csc.exe`, which ships with Windows (.NET Framework). Nothing to i
 2. Pick the firmware in the dropdown: **CivSwitchFS-kaiHEN**.
 3. Press **FLASH FIRMWARE** and wait for `DONE`.
 
-The ESP32 now creates its own Wi-Fi network called `SWITCH2`, password `12345678`, page `http://192.168.4.1`.
+The ESP32 now creates its own Wi-Fi network called `SWITCH2`, password `12345678`, page `http://192.168.4.1` unless you changed the address.
+
+> The ESP32's address is **192.168.4.1 by default**. If you changed it, use your own address everywhere this guide says `192.168.4.1`: the web page, the console's gateway and the DHCP leases. The console must sit in the same subnet as the ESP32, otherwise it will not see the page or the payload feed.
 
 ## Step 3 - put the kaiHEN files on the SD card
 
@@ -161,6 +163,7 @@ See [BUILD.md](BUILD.md) for every file, its location and the exact build comman
 ## Third-party bundle
 
 Everything external lives in two places: endor/sources.json (pinned commits, versions, SHA-256, refreshed daily by GitHub Actions) and the [endor-latest](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition/releases/tag/vendor-latest) release, which holds endor-bundle.zip with the actual s8n source, esptool and Gezine source. ootstrap_sources.ps1 rebuilds the same layout locally.
+
 
 
 
