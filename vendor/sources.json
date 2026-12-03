@@ -1,0 +1,15 @@
+{
+    "civswitchfs-kaihen":  {
+                               "url":  "https://github.com/s8n/CivSwitchFS-kaiHEN",
+                               "commit":  "c493222ec9b7cb7f8b02980140ad68b52ece6ecc",
+                               "sha256":  "196BE4F5806CC4A639FBD6318C711FCF5E591FF56F797B1999D4B516784AE13C"
+                           },
+    "esptool":  {
+                    "version":  "5.6.0",
+                    "sha256":  "D55A96FBEB97FD4CB05BD93F201E5C8F6518B7BFCDE2FC6966FD0190FD891629"
+                },
+    "civswitch-gezine":  {
+                             "sha256":  "259C3F4C295CAC62C0293BAE1B7DA6F7426FE001C0D668191A1A892EB1878A7D",
+                             "url":  "https://github.com/Gezine/CivSwitch"
+                         }
+}

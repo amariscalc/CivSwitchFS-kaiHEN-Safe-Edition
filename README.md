@@ -135,3 +135,8 @@ If you run the S2 or WROOM build, please open an issue with what happened.
 See [BUILD.md](BUILD.md) for every file, its location and the exact build commands for the app, the ESP32 firmware, the SD payload and the release zip.
 
 
+
+## Third-party bundle
+
+Everything external lives in two places: endor/sources.json (pinned commits, versions, SHA-256, refreshed daily by GitHub Actions) and the [endor-latest](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition/releases/tag/vendor-latest) release, which holds endor-bundle.zip with the actual s8n source, esptool and Gezine source. ootstrap_sources.ps1 rebuilds the same layout locally.
+
