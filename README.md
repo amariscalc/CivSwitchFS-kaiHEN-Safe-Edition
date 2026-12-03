@@ -76,3 +76,13 @@ The status next to the button shows `pico: BOOTSEL X:` when the board is ready.
 Gezine, ItsNerisma, s8n, Ave, Kurumuz, Alula, Slapah, Pepsipu, Netflix-N-Hack, Element2424.
 
 MIT for the original code here; upstream projects keep their own licences.
+
+## Tested hardware
+
+Only the **ESP32-S3** build has actually been flashed and used on hardware.
+
+- ESP32-S2 and ESP32-WROOM images compile, but nobody has run them yet.
+- Pico flashing was not tested on a real Pico.
+- Everything else in this README was exercised on the S3 board.
+
+If you run the S2 or WROOM build, please open an issue with what happened.
