@@ -325,6 +325,7 @@ namespace Switch2SafeFlasher
         public string Port;
         public string Chip;
         public string Mac;
+        public bool NativeUsbBoot;
     }
 
     internal sealed class ProgressState
@@ -689,6 +690,7 @@ namespace Switch2SafeFlasher
                     board.Port = port;
                     board.Chip = chip;
                     board.Mac = mac;
+                    board.NativeUsbBoot = IsNativeUsbBoot(port);
                     return board;
                 }
                 if (output.IndexOf("ESP32", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -735,11 +737,38 @@ namespace Switch2SafeFlasher
             return null;
         }
 
+        private static bool IsNativeUsbBoot(string port)
+        {
+            try
+            {
+                using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(
+                    "SELECT Name, DeviceID FROM Win32_PnPEntity"))
+                {
+                    foreach (ManagementObject obj in searcher.Get())
+                    {
+                        string name = Convert.ToString(obj["Name"]);
+                        string id = Convert.ToString(obj["DeviceID"]);
+                        if (name.EndsWith("(" + port + ")", StringComparison.OrdinalIgnoreCase) &&
+                            id.StartsWith(@"USB\VID_303A&PID_0002", StringComparison.OrdinalIgnoreCase))
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
+
         private static string ProbePort(Tools tools, string port)
         {
             ProcessStartInfo info = new ProcessStartInfo(
                 tools.Esptool,
-                "--port " + port + " --baud 115200 --before default-reset --after hard-reset chip-id");
+                "--port " + port + " --baud 115200 " +
+                (IsNativeUsbBoot(port) ? "--before no-reset --after no-reset" : "--before default-reset --after hard-reset") +
+                " chip-id");
             ConfigureProcess(info);
 
             using (Process process = new Process())
@@ -856,7 +885,9 @@ namespace Switch2SafeFlasher
             }
 
             string args = "--port " + board.Port +
-                " --baud 460800 --before default-reset --after hard-reset write-flash 0x0 \"" +
+                " --baud 460800 " +
+                (board.NativeUsbBoot ? "--before no-reset --after no-reset" : "--before default-reset --after hard-reset") +
+                " write-flash 0x0 \"" +
                 firmware + "\"";
 
             ProcessStartInfo info = new ProcessStartInfo(tools.Esptool, args);
@@ -2750,9 +2781,13 @@ namespace Switch2SafeFlasher
                 SetProgress(100);
                 SetStatus(
                     "DONE  \u00b7  CIVSWITCHFS-KAIHEN",
-                    "Join Wi-Fi SWITCH2  \u00b7  password 12345678  \u00b7  http://192.168.4.1",
+                    board.NativeUsbBoot
+                        ? "Press RST to restart the board."
+                        : "Join Wi-Fi SWITCH2  \u00b7  password 12345678  \u00b7  http://192.168.4.1",
                     Green);
-                AppendLog("SUCCESS: board flashed and restarted.");
+                AppendLog(board.NativeUsbBoot
+                    ? "SUCCESS: firmware verified. Press RST to restart the board."
+                    : "SUCCESS: board flashed and restarted.");
                 btnFlash.Text = "FLASH AGAIN";
                 btnFlash.Enabled = true;
                 btnFlash.Select();
