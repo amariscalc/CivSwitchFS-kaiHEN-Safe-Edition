@@ -4,6 +4,17 @@ A one-click Windows app that puts CivSwitchFS-kaiHEN on your Switch 2, and gets 
 
 You do this once with a PC. After that the console does the work by itself.
 
+## Why "Safe Edition"
+
+Because everything runs on an **offline network**. The ESP32 creates its own isolated Wi-Fi access point with no internet uplink. The console joins that network, and the only thing it can reach is the ESP32.
+
+- No NAT, no router uplink, no forwarding, so the console cannot talk to Nintendo while it is on `SWITCH2`.
+- DNS answers only the connectivity-check hosts the console insists on, with the reply it expects, so it joins without a captive-portal popup.
+- The payloads, the save template and the SD files are either baked into the app or downloaded **by the PC**, never by the console.
+- The PC only touches the network for its own downloads during setup and updates.
+
+So "Safe Edition" does not mean the exploit is risk-free; it means the console never sits on a network that reaches the internet while the exploit is being fed.
+
 ## What you need
 
 - A Switch 2 with Civilization VII 1.0.0 (physical cart)
@@ -122,4 +133,5 @@ If you run the S2 or WROOM build, please open an issue with what happened.
 ## Building from source
 
 See [BUILD.md](BUILD.md) for every file, its location and the exact build commands for the app, the ESP32 firmware, the SD payload and the release zip.
+
 
