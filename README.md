@@ -118,3 +118,8 @@ Only the **ESP32-S3** build has actually been flashed and used on hardware.
 
 If you run the S2 or WROOM build, please open an issue with what happened.
 
+
+## Building from source
+
+See [BUILD.md](BUILD.md) for every file, its location and the exact build commands for the app, the ESP32 firmware, the SD payload and the release zip.
+

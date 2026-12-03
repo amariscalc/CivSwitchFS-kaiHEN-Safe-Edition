@@ -1,0 +1,13 @@
+const fs = require('fs');
+const b = fs.readFileSync('civswitch-pico/vendor/CivSwitchFS-kaiHEN-slop/dist/persist/save-template.bin');
+const enc = b.toString('base64');
+const CH = 400000;
+const parts = [];
+for (let i = 0; i < enc.length; i += CH) parts.push(enc.slice(i, i + CH));
+console.log('total', enc.length, 'chunks', parts.length);
+parts.forEach((p, i) => console.log(i + 1, 'off', i * CH, 'len', p.length, 'off%4', (i * CH) % 4, 'len%4', p.length % 4, 'pad', p.endsWith('=')));
+if (parts.join('') !== enc) throw Error('split mismatch');
+if (Buffer.from(enc, 'base64').compare(b) !== 0) throw Error('decode mismatch');
+const msg = '(async function(){try{await window.__cfsPersistInstaller.stageChunk("esp32-1A2B3C4D",1,0,"';
+console.log('max message approx', msg.length + CH + 220, 'limit 500000');
+console.log('OK');
