@@ -73,9 +73,40 @@ The status next to the button shows `pico: BOOTSEL X:` when the board is ready.
 
 ## Credits
 
-Gezine, ItsNerisma, s8n, Ave, Kurumuz, Alula, Slapah, Pepsipu, Netflix-N-Hack, Element2424.
+**Exploit and loader**
 
-MIT for the original code here; upstream projects keep their own licences.
+- **Gezine** - CivSwitch, the Remote JS Loader and the save-XSS trigger installer this app drives
+- **ItsNerisma** - CivSwitchFS: the fsp-srv promotion and the persistent image research
+- **s8n** - CivSwitchFS-kaiHEN: kaiHEN integration, the persistent chain and the tooling this app rebuilds
+- **Ave** - kaiHEN compatibility updates and release packaging
+
+**Filesystem groundwork**
+
+- **Kurumuz** - kaiHEN and the improved ns2jb fork that laid the filesystem groundwork
+- **Slapah** - ns2jb filesystem port to CivSwitch
+- **Pepsipu** - ns2jb fork
+
+**kaiHEN files shipped on the SD card**
+
+- **ouncebrew** - kaiHEN releases, libounce and OunceShell
+- **kurumuz** - OunceShell
+- **switchbrew** - service documentation
+
+**Launcher**
+
+- **Alula** - switch-artemis-launcher, the Seedsow launcher save and its HTTP server
+
+**Testing**
+
+- **Dr Yenyen**
+- **Anonymous**
+
+**Earlier references**
+
+- Netflix-N-Hack and ufm42 - the chat-XSS core this chain descends from
+- Element2424 - Pico-Switch-Controller, the base of the Pico firmware
+
+The original code in this repository is MIT. Every upstream project keeps its own licence and terms; see their repositories before redistributing binaries.
 
 ## Tested hardware
 
@@ -86,3 +117,4 @@ Only the **ESP32-S3** build has actually been flashed and used on hardware.
 - Everything else in this README was exercised on the S3 board.
 
 If you run the S2 or WROOM build, please open an issue with what happened.
+
