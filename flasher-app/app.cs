@@ -1456,6 +1456,8 @@ namespace Switch2SafeFlasher
         private readonly Label status;
         private readonly Button flash;
         private readonly string picoDir;
+        private string detectedDrive;
+        private bool showFlashResult;
 
         public PicoForm(string exeDir)
         {
@@ -1483,7 +1485,7 @@ namespace Switch2SafeFlasher
             Button refresh = new Button();
             refresh.Text = "Refresh";
             refresh.Bounds = new Rectangle(330, 60, 80, 26);
-            refresh.Click += delegate { Detect(); };
+            refresh.Click += delegate { showFlashResult = false; Detect(); };
             Controls.Add(refresh);
 
             flash = new Button();
@@ -1534,17 +1536,38 @@ namespace Switch2SafeFlasher
         {
             string drive = FindDrive();
             flash.Enabled = drive != null;
-            if (drive == null) { status.Text = "No BOOTSEL drive found. Hold BOOTSEL and plug the Pico in."; return; }
+            if (drive == null)
+            {
+                detectedDrive = null;
+                if (!showFlashResult)
+                    status.Text = "No BOOTSEL drive found. Hold BOOTSEL and plug the Pico in.";
+                return;
+            }
+
+            if (!string.Equals(detectedDrive, drive, StringComparison.OrdinalIgnoreCase))
+                showFlashResult = false;
+            detectedDrive = drive;
+
             string info = Path.Combine(drive, "INFO_UF2.TXT");
             string model = "";
             try { if (File.Exists(info)) model = File.ReadAllText(info); } catch { }
-            if (model.IndexOf("Pico 2", StringComparison.OrdinalIgnoreCase) >= 0) variant.SelectedIndex = 2;
-            else if (model.IndexOf("Pico", StringComparison.OrdinalIgnoreCase) >= 0) variant.SelectedIndex = 0;
-            status.Text = "Found " + drive + (model.Length > 0 ? " (" + (model.Split('\n')[0].Trim()) + ")" : "");
+
+            // Select the MCU family without changing the user's US/JIS choice.
+            int layout = variant.SelectedIndex == 1 || variant.SelectedIndex == 3 ? 1 : 0;
+            if (model.IndexOf("RP2350", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                model.IndexOf("Pico 2", StringComparison.OrdinalIgnoreCase) >= 0)
+                variant.SelectedIndex = 2 + layout;
+            else if (model.IndexOf("RP2040", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                model.IndexOf("Pico", StringComparison.OrdinalIgnoreCase) >= 0)
+                variant.SelectedIndex = layout;
+
+            if (!showFlashResult)
+                status.Text = "Found " + drive + (model.Length > 0 ? " (" + (model.Split('\n')[0].Trim()) + ")" : "");
         }
 
         private void Flash()
         {
+            showFlashResult = true;
             string drive = FindDrive();
             if (drive == null) { status.Text = "No BOOTSEL drive. Hold BOOTSEL, plug in, then press Refresh."; return; }
             string[] names = { "civ7-pico1.uf2", "civ7-pico1-jis.uf2", "civ7-pico2.uf2", "civ7-pico2-jis.uf2" };
