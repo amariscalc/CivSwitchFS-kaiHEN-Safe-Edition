@@ -92,3 +92,17 @@ Compress-Archive -Path .\package\* -DestinationPath CivSwitchFS-kaiHEN-Safe-Edit
 ```
 
 Package contents: exe, `install_prerequisites.ps1`, `update_firmware.ps1`, `sd\`, `pico\`, `source\`, `README-FLASHER.md`.
+
+## One-command bootstrap (everything from outside this repo)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File bootstrap_sources.ps1
+```
+
+Fetches into `vendor\` and pins by hash in `vendor\sources.json`:
+
+- s8n CivSwitchFS-kaiHEN at a fixed commit (`c493222`), plus `npm install` for esbuild
+- esptool 5.6.0 Windows build
+- Gezine CivSwitch source, which contains `PicoSwitch/` for building the UF2s
+
+Still manual after that, because they need a compiler: the ESP32 core (`install_prerequisites.ps1` does it) and the Pico UF2 build (`vendor\CivSwitch\PicoSwitch\build_all.sh`).
