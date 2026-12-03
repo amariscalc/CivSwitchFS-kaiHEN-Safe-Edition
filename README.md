@@ -23,9 +23,31 @@ So "Safe Edition" does not mean the exploit is risk-free; it means the console n
 - A microSD card
 - A Windows 10 or 11 PC for the first setup
 
-## Step 1 - prepare the PC
+## Step 1 - install the prerequisites yourself
 
-Open the app and press **SETUP TOOLS**. It downloads Node.js, Python, arduino-cli, the ESP32 core and the USB drivers. Wait for **Tools ready**. You only do this once per PC.
+The app no longer installs these for you. Install them once on the PC, in this order.
+
+1. **Node.js 20 or newer** - https://nodejs.org/en/download - take the LTS Windows installer. Check with `node -v`.
+2. **Python 3.10 or newer** - https://www.python.org/downloads/windows/ - tick "Add python.exe to PATH" during install. Check with `python --version`.
+3. **arduino-cli** - https://arduino.github.io/arduino-cli/latest/installation/ - download the Windows 64-bit zip, unpack it anywhere, add that folder to PATH. Check with `arduino-cli version`.
+4. **ESP32 core for arduino-cli** - run once in a terminal:
+   ```powershell
+   arduino-cli core update-index
+   arduino-cli core install esp32:esp32
+   ```
+   That is the ~1.5 GB download. Check with `arduino-cli core list` and look for `esp32:esp32`.
+
+5. **USB serial drivers, only if the board is not detected**
+
+   | board | driver | where |
+   |---|---|---|
+   | ESP32-S3, ESP32-S2 boards with CH343/CH340 | WCH CH343SER / CH341SER | https://www.wch-ic.com/downloads/category/30.html |
+   | boards with CP210x | Silicon Labs CP210x VCP | https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers |
+   | boards with FTDI | FTDI VCP | https://ftdichip.com/drivers/vcp-drivers/ |
+
+   These install kernel drivers and need administrator rights. Picos need nothing; BOOTSEL shows up as a normal USB drive.
+
+The app needs `csc.exe`, which ships with Windows (.NET Framework). Nothing to install.
 
 ## Step 2 - flash the ESP32
 
@@ -139,4 +161,5 @@ See [BUILD.md](BUILD.md) for every file, its location and the exact build comman
 ## Third-party bundle
 
 Everything external lives in two places: endor/sources.json (pinned commits, versions, SHA-256, refreshed daily by GitHub Actions) and the [endor-latest](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition/releases/tag/vendor-latest) release, which holds endor-bundle.zip with the actual s8n source, esptool and Gezine source. ootstrap_sources.ps1 rebuilds the same layout locally.
+
 

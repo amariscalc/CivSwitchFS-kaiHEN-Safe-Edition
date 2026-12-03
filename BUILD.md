@@ -11,7 +11,6 @@ flasher-app/app.cs            the whole Windows app (WinForms, C# 5)
 flasher-app/app.ico           window icon
 flasher-app/app.manifest      app manifest (DPI, asInvoker)
 flasher-app/README-FLASHER.md in-app help text
-flasher-app/install_prerequisites.ps1   one-click setup (node, python, arduino-cli, core, drivers)
 flasher-app/update_firmware.ps1         rebuilds firmware from s8n source, refreshes sd\
 esp32-bridge/esp32-bridge.ino           ESP32 feeder firmware (loader on :9026)
 esp32-bridge/bridge_types.h             shared types for the sketch
@@ -50,7 +49,7 @@ csc /nologo /target:winexe /platform:anycpu /out:SWITCH2-SAFE-Flasher.exe `
 
 ## 2. Build the ESP32 firmware
 
-Prerequisite: the arduino-cli + `esp32:esp32` core installed by `install_prerequisites.ps1`, in `tools\`.
+Prerequisite: arduino-cli and the `esp32:esp32` core on PATH; see the README for the links and commands.
 
 Both sketches need the shared `payloads.h`, generated from s8n's repo. The updater does the whole sequence; by hand:
 
@@ -105,4 +104,5 @@ Fetches into `vendor\` and pins by hash in `vendor\sources.json`:
 - esptool 5.6.0 Windows build
 - Gezine CivSwitch source, which contains `PicoSwitch/` for building the UF2s
 
-Still manual after that, because they need a compiler: the ESP32 core (`install_prerequisites.ps1` does it) and the Pico UF2 build (`vendor\CivSwitch\PicoSwitch\build_all.sh`).
+Still manual after that, because they need a compiler: the ESP32 core (README step 1) and the Pico UF2 build (`vendor\CivSwitch\PicoSwitch\build_all.sh`).
+
