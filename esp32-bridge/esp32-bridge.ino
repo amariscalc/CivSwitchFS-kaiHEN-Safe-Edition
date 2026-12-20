@@ -48,12 +48,22 @@ IPAddress apIP(192, 168, 4, 1);
 IPAddress gateway(192, 168, 4, 1);
 IPAddress subnet(255, 255, 255, 0);
 
-// Built-in LED pin. GPIO 2 on most boards, -1 disables.
+// Built-in LED pin. The LOLIN S2 Mini's onboard LED is on GPIO 15; GPIO 2 on
+// most other boards (S3 dev boards, WROOM). -1 disables.
+#if defined(CONFIG_IDF_TARGET_ESP32S2)
+const int LED_PIN = 15;
+#else
 const int LED_PIN = 2;
+#endif
 
 // Loader + feed behaviour
 const uint16_t LOADER_PORT        = 9026;
 const uint32_t RETRY_MS           = 60000;   // between attempts for one console
+// Pause probing for this long after any station joins/leaves. On the single-core
+// S2 a blocking probe of one client starves another client's WPA2 handshake/DHCP
+// (seen as "wrong password" / 2110-2215 on a second device). The loader isn't
+// needed until the game is launched, so a short settle window costs nothing.
+const uint32_t STA_SETTLE_MS      = 8000;
 const int      MAX_ATTEMPTS       = 40;      // ~40 min: the Pico chat payload takes ~20
 const size_t   CHUNK_B64          = 400000;  // bytes of base64 per loader message
 const uint32_t BOOTSTRAP_TIMEOUT  = 60000;
@@ -72,6 +82,9 @@ String serialBuf = "";
 int lastClientCount = -1;
 unsigned long lastBlinkTime = 0;
 int blinkPhase = 0;
+
+// Set whenever the station count changes; probing waits STA_SETTLE_MS after it.
+static uint32_t gLastStaChangeMs = 0;
 
 // -- Feeder state ------------------------------------------------------
 static Tracked gTracked[MAX_CLIENTS];
@@ -157,7 +170,11 @@ static LoaderReply loaderRun(const char* ip,
   reply.wroteAll = false;
 
   WiFiClient client;
-  if (!client.connect(ip, LOADER_PORT, 4000)) {
+  // Short connect timeout so a failed probe never freezes loop() for seconds.
+  // Critical on the single-core ESP32-S2, where loop() and the Wi-Fi/LwIP stack
+  // share one core: a multi-second block here starves DHCP and the console's
+  // connectivity check while a client is mid-join.
+  if (!client.connect(ip, LOADER_PORT, 800)) {
     reply.response = "connect failed";
     return reply;
   }
@@ -379,6 +396,9 @@ static bool loaderAlive(const char* ip) {
 static void probeClients() {
   if (gPhase == FP_FEED) return;
   if (WiFi.softAPgetStationNum() <= 0) return;
+  // Let a just-joined (or just-left) station settle before probing, so the
+  // blocking probe never collides with another device's handshake/DHCP.
+  if (millis() - gLastStaChangeMs < STA_SETTLE_MS) return;
 
   wifi_sta_list_t sta;
   if (esp_wifi_ap_get_sta_list(&sta) != ESP_OK) return;
@@ -401,8 +421,11 @@ static void probeClients() {
       }
     }
     if (!ip[0]) {
-      // DHCP lookup can lag behind the association; the console is .2.
-      strcpy(ip, "192.168.4.2");
+      // No DHCP lease resolved yet: the client is still joining. Skip it this
+      // cycle instead of forcing 192.168.4.2 and opening a blocking TCP connect
+      // to it, which on the single-core S2 stalls the join itself. The gated
+      // fallback below still covers a lease that never resolves.
+      continue;
     }
     if (strcmp(entry->ip, ip) != 0) {
       strncpy(entry->ip, ip, sizeof(entry->ip) - 1);
@@ -900,13 +923,16 @@ void loop() {
     }
   }
 
-  if (gAuto) probeClients();
-
+  // Detect station changes first, so a new join starts the settle window before
+  // probeClients() runs this iteration.
   int clients = WiFi.softAPgetStationNum();
   if (clients != lastClientCount) {
     lastClientCount = clients;
+    gLastStaChangeMs = millis();
     Serial.printf("[INFO] Connected clients: %d\n", clients);
   }
+
+  if (gAuto) probeClients();
 
   if (LED_PIN >= 0) updateLED(clients);
   delay(10);
