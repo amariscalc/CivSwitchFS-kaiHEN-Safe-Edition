@@ -48,8 +48,8 @@ IPAddress apIP(192, 168, 4, 1);
 IPAddress gateway(192, 168, 4, 1);
 IPAddress subnet(255, 255, 255, 0);
 
-// Built-in LED pin. GPIO 2 on most boards, -1 disables.
-const int LED_PIN = 2;
+// Built-in LED pin. GPIO 2 on most boards; LOLIN S2 Mini uses GPIO 15. -1 disables.
+const int LED_PIN = 15;
 
 // Loader + feed behaviour
 const uint16_t LOADER_PORT        = 9026;
@@ -157,7 +157,9 @@ static LoaderReply loaderRun(const char* ip,
   reply.wroteAll = false;
 
   WiFiClient client;
-  if (!client.connect(ip, LOADER_PORT, 4000)) {
+  // Short timeout so a failed probe never freezes the single-core S2 while a
+  // client is mid-join (the loader isn't listening until the game is running).
+  if (!client.connect(ip, LOADER_PORT, 800)) {
     reply.response = "connect failed";
     return reply;
   }
@@ -401,8 +403,9 @@ static void probeClients() {
       }
     }
     if (!ip[0]) {
-      // DHCP lookup can lag behind the association; the console is .2.
-      strcpy(ip, "192.168.4.2");
+      // No DHCP lease yet: the client is still joining. Don't probe (and don't
+      // block the core with a TCP connect) until it has a real lease.
+      continue;
     }
     if (strcmp(entry->ip, ip) != 0) {
       strncpy(entry->ip, ip, sizeof(entry->ip) - 1);
