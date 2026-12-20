@@ -3,12 +3,21 @@ import hashlib
 import pathlib
 import shutil
 
-root = pathlib.Path(r"C:\Users\rampu\Documents\deepseek-harness\default-workspace")
+# Repo root, resolved relative to this script (tools/gzip_new.py).
+root = pathlib.Path(__file__).resolve().parents[1]
+
+# Each arduino-cli compile wrote <board>/esp32-bridge.ino.merged.bin (the
+# --output-dir names from BUILD.md step 2). Gzip all three into the resources
+# the .exe embeds.
 jobs = [
-    (root / "build-cfs" / "esp32-bridge.ino.merged.bin", root / "flasher-app" / "firmware-s3.bin.gz"),
-    (root / "build-cfs-wroom" / "esp32-bridge.ino.merged.bin", root / "flasher-app" / "firmware-esp32.bin.gz"),
+    (root / "build-s3" / "esp32-bridge.ino.merged.bin", root / "flasher-app" / "firmware-s3.bin.gz"),
+    (root / "build-s2" / "esp32-bridge.ino.merged.bin", root / "flasher-app" / "firmware-s2.bin.gz"),
+    (root / "build-wroom" / "esp32-bridge.ino.merged.bin", root / "flasher-app" / "firmware-esp32.bin.gz"),
 ]
 for src, dst in jobs:
+    if not src.is_file():
+        print("SKIP (missing):", src)
+        continue
     with open(src, "rb") as f, gzip.open(dst, "wb", compresslevel=9) as g:
         shutil.copyfileobj(f, g)
     digest = hashlib.sha256(src.read_bytes()).hexdigest().upper()
